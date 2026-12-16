@@ -1,0 +1,230 @@
+.nafas-nav {
+  position: fixed;
+  z-index: 100;
+  inset: 0 0 auto;
+  height: var(--nav-height);
+  border-bottom: 1px solid rgba(201, 189, 170, 0.7);
+  background: rgba(245, 239, 229, 0.96);
+  box-shadow: 0 4px 24px rgba(32, 43, 37, 0.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.nav-inner,
+.nav-panel,
+.nav-links,
+.nav-account,
+.brand {
+  display: flex;
+  align-items: center;
+}
+
+.nav-inner {
+  max-width: 1320px;
+  height: 100%;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 3vw, 3rem);
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.brand {
+  flex-shrink: 0;
+  gap: 0.65rem;
+  color: var(--sage);
+  font: 400 1.75rem/0.9 "Instrument Serif", Georgia, serif;
+  text-decoration: none;
+}
+
+.brand img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.brand small {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--sage);
+  font: 600 0.68rem/1 "DM Sans", sans-serif;
+  letter-spacing: 0.045em;
+}
+
+.nav-panel {
+  gap: clamp(1rem, 3vw, 3rem);
+}
+
+.nav-links {
+  gap: clamp(0.9rem, 2vw, 1.8rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-links a,
+.nav-text {
+  position: relative;
+  color: var(--sage);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav-links a::after {
+  position: absolute;
+  right: 0;
+  bottom: -0.35rem;
+  left: 0;
+  height: 1px;
+  background: var(--terracotta);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms ease;
+}
+
+.nav-links a:hover::after {
+  transform: scaleX(1);
+}
+
+.nav-links a:hover,
+.nav-text:hover {
+  color: var(--terracotta);
+}
+
+.nav-account {
+  gap: 1rem;
+}
+
+.nav-action {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.25rem;
+  border: 1px solid var(--sage);
+  border-radius: 999px;
+  background: var(--sage);
+  color: var(--ivory);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.nav-action:hover {
+  transform: translateY(-1px);
+  border-color: var(--terracotta);
+  background: var(--terracotta);
+}
+
+.nav-action:focus-visible,
+.menu-toggle:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+}
+
+.menu-toggle {
+  display: none;
+  min-height: 42px;
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 0.8rem "DM Sans", sans-serif;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .brand img {
+    width: 46px;
+    height: 46px;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .nav-panel {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: none;
+    max-height: calc(100dvh - var(--nav-height));
+    overflow: auto;
+    padding: 1.25rem clamp(1.25rem, 5vw, 2.5rem) 1.5rem;
+    border-top: 1px solid rgba(201, 189, 170, 0.7);
+    background: var(--ivory);
+    box-shadow: 0 16px 30px rgba(32, 43, 37, 0.08);
+  }
+
+  .nav-panel.open {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .nav-links {
+    display: grid;
+    gap: 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(201, 189, 170, 0.7);
+  }
+
+  .nav-links a {
+    display: block;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(201, 189, 170, 0.45);
+    font-size: 0.95rem;
+  }
+
+  .nav-links a::after {
+    display: none;
+  }
+
+  .nav-account {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding-top: 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-links a::after,
+  .nav-action {
+    transition: none;
+  }
+}
+
+.brand,
+.brand small {
+  color: #293d32;
+}
+
+.nav-links .nav-planning {
+  display: inline-block;
+  padding: .52rem .75rem;
+  border-radius: 999px;
+  background: #e3e9de;
+  color: #293d32;
+  font-weight: 700;
+}
+
+.nav-links .nav-planning.current {
+  background: #293d32;
+  color: #fffaf1;
+}
+
+.nav-planning::after {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .nav-inner:has(app-admin-notifications) {
+    gap: .55rem;
+  }
+
+  .nav-inner:has(app-admin-notifications) .menu-toggle {
+    margin-inline-start: auto;
+  }
+}

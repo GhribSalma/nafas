@@ -1,0 +1,299 @@
+<main class="planning-page">
+  <header class="planning-header">
+    <div>
+      <p class="eyebrow">Nafas Pilates by Azza</p>
+      <h1>Le planning</h1>
+      <p class="planning-intro">Choisissez votre prochain moment pour bouger et respirer.</p>
+    </div>
+    <a class="account-link" routerLink="/mon-compte" fragment="reservations">Mes réservations</a>
+  </header>
+
+  <section class="planning-controls" aria-label="Navigation du planning">
+    <div class="week-navigation">
+      <button type="button" class="secondary-button" (click)="previousWeek()">Semaine précédente</button>
+      <button type="button" class="secondary-button" (click)="today()">Aujourd’hui</button>
+      <button type="button" class="secondary-button" (click)="nextWeek()">Semaine suivante</button>
+    </div>
+    <h2>{{ weekLabel() }}</h2>
+    <label class="activity-filter">
+      <span>Activité</span>
+      <select [value]="selectedActivityId() ?? ''" [disabled]="activitiesLoading()"
+        (change)="selectActivity($any($event.target).value)">
+        <option value="">Toutes les activités</option>
+        @for (activity of activities(); track activity.id) {
+          <option [value]="activity.id">{{ activity.name }}</option>
+        }
+      </select>
+    </label>
+  </section>
+
+  @if (reformerSession(); as selected) {
+    <section id="reformer-assessment" class="reformer-assessment" tabindex="-1" aria-labelledby="reformer-title">
+      <header>
+        <div>
+          <h2 id="reformer-title">Ton niveau Reformer</h2>
+          <p>{{ selected.courseName }} · {{ date(selected) }} · {{ time(selected) }}</p>
+        </div>
+        <button type="button" class="secondary-button" [disabled]="reformerBusy()"
+          (click)="closeReformer()">Fermer</button>
+      </header>
+      @if (reformerError()) { <p class="planning-error" role="alert">{{ reformerError() }}</p> }
+      @if (reformerBusy()) {
+        <p role="status">Un instant…</p>
+      } @else if (assessment(); as result) {
+        @if (result.effectiveLevel; as level) {
+          <p><strong>{{ result.adminLevel ? 'Niveau validé par Azza' : 'Niveau suggéré' }}</strong>
+            · {{ levelName(level) }}</p>
+          @if (acceptsReformer(selected, result)) {
+            <button type="button" class="reserve-button" [disabled]="savingSessionId() !== null"
+              (click)="confirmReformer(selected)">Confirmer la réservation</button>
+          } @else {
+            <p>Ce créneau ne correspond pas à ton niveau.</p>
+            @if (alternativesBusy()) {
+              <p role="status">Recherche de créneaux…</p>
+            } @else if (!reformerError()) {
+              <ul>
+                @for (alternative of reformerAlternatives(); track alternative.id) {
+                  <li>
+                    <button type="button" class="secondary-button" (click)="closeReformer(); goToSession(alternative)">
+                      {{ date(alternative) }} · {{ time(alternative) }}
+                    </button>
+                  </li>
+                } @empty { <li>Aucun créneau compatible disponible pour le moment.</li> }
+              </ul>
+            }
+          }
+        } @else if (result.suggestedLevel === 'AVANCE') {
+          <p>Niveau suggéré : Avancé. Azza doit le confirmer avant que tu puisses réserver.</p>
+        } @else {
+          <form (submit)="$event.preventDefault(); submitReformer(selected)">
+            @for (question of reformerQuestions; track question.key) {
+              <label>
+                {{ question.label }}
+                <select #answer required [value]="reformerAnswers()[question.key] || ''"
+                  (change)="answerReformer(question.key, answer.value)">
+                  <option value="">Sélectionne une réponse</option>
+                  @for (option of question.options; track option[0]) {
+                    <option [value]="option[0]">{{ option[1] }}</option>
+                  }
+                </select>
+              </label>
+            }
+            <p>Les bases incluent la respiration, la stabilité du bassin et le contrôle du retour du chariot.</p>
+            <button type="submit" class="reserve-button" [disabled]="!reformerComplete()">Voir mon niveau</button>
+          </form>
+        }
+      }
+    </section>
+  }
+
+  @if (actionError()) {
+    <p class="planning-error" role="alert">{{ actionError() }}</p>
+  }
+  @if (notice()) {
+    <p class="planning-notice" role="status">{{ notice() }}</p>
+  }
+  @if (error()) {
+    <p class="planning-error" role="alert">{{ error() }}</p>
+  }
+  @if (activityError()) {
+    <p class="planning-error" role="alert">{{ activityError() }}</p>
+  }
+  @if (profileError()) {
+    <p class="planning-error" role="alert">{{ profileError() }}</p>
+  }
+  @if (reservationsError()) {
+    <p class="planning-error" role="alert">
+      {{ reservationsError() }}
+      <button type="button" class="retry-button" (click)="retryReservations()">Réessayer</button>
+    </p>
+  }
+  @if (alertsError()) {
+    <p class="planning-error" role="alert">{{ alertsError() }}</p>
+  }
+  @if (loading()) {
+    <p class="loading-state" role="status">Chargement du planning…</p>
+  } @else if (!error()) {
+    @if (visibleSessions().length === 0) {
+      <section class="empty-state">
+        <h2>Aucune séance cette semaine</h2>
+        <p>Essayez une autre semaine ou choisissez une autre activité.</p>
+      </section>
+    } @else {
+      <div class="calendar-viewport" role="region" aria-label="Planning de la semaine" tabindex="0">
+        <section class="day-list" aria-label="Séances de la semaine">
+          @for (day of days(); track day.date) {
+            <article class="day-column" [class.today]="day.isToday">
+              <h2 class="day-heading">
+                <span>{{ day.label }}</span>
+                @if (day.isToday) { <small>Aujourd’hui</small> }
+              </h2>
+              @if (day.sessions.length === 0) {
+                <p class="empty-day">Aucune séance</p>
+              } @else {
+                <div class="session-list">
+                  @for (session of day.sessions; track session.id) {
+                    <article class="session-card"
+                      [class.highlighted]="highlightedSessionId() === session.id"
+                      [class.full]="remainingPlaces(session) === 0"
+                      [class.past]="isPast(session)"
+                      [attr.id]="'session-' + session.id">
+                      <div class="session-time">
+                        <span>{{ time(session) }}</span>
+                        <small>{{ session.durationMinutes }} min</small>
+                      </div>
+                      <div class="session-title-row">
+                        <h3>{{ session.courseName }}</h3>
+                        @if (sessionTiming(session); as timing) {
+                          <span class="detail-label">
+                            {{ timing === 'IN_PROGRESS' ? 'Le cours a commencé' : 'Séance passée' }}
+                          </span>
+                        }
+                      </div>
+                      <p class="session-detail">
+                        <span class="detail-label">Coach</span>
+                        <strong>{{ session.coachName ?? 'À confirmer' }}</strong>
+                      </p>
+                      @if (session.levels.length > 0) {
+                        <div class="session-levels">
+                          <span class="detail-label">Niveaux</span>
+                          <div class="level-tags">
+                            @for (level of session.levels; track level) {
+                              <span class="level-tag">{{ levelName(level) }}</span>
+                            }
+                          </div>
+                        </div>
+                      }
+                      <div class="availability-row" [class.availability-full]="remainingPlaces(session) === 0">
+                        <span class="detail-label">Disponibilité</span>
+                        <strong>
+                          @if (remainingPlaces(session) === 0) {
+                            Complet
+                          } @else {
+                            {{ remainingPlaces(session) }} place{{ remainingPlaces(session) === 1 ? '' : 's' }} restante{{ remainingPlaces(session) === 1 ? '' : 's' }}
+                          }
+                        </strong>
+                      </div>
+                      @if (sessionTiming(session) !== 'IN_PROGRESS') {
+                        <button type="button" class="reserve-button"
+                          [disabled]="!canReserve(session)"
+                          (click)="reserve(session)">
+                          {{ reservationLabel(session) }}
+                        </button>
+                      }
+                      @if (reservationLabel(session) === 'Déjà réservée' && !hasStarted(session)) {
+                        <button type="button" class="secondary-button card-secondary-button"
+                          [disabled]="savingSessionId() !== null"
+                          (click)="cancelFromPlanning(session)">Annuler ma réservation</button>
+                      }
+                      @if (waitlistFor(session.id); as alert) {
+                        <div class="waitlist-active" role="status">Vous êtes sur la liste d’attente</div>
+                        <button type="button" class="secondary-button card-secondary-button"
+                          [disabled]="withdrawingAlertId() === alert.id"
+                          (click)="withdrawWaitlist(alert)">
+                          {{ withdrawingAlertId() === alert.id ? 'Retrait…' : 'Retirer de la liste d’attente' }}
+                        </button>
+                      }
+                      @if (remainingPlaces(session) === 0 && !hasStarted(session)) {
+                        <div class="full-session-actions">
+                          <p class="full-alert-copy">Cette séance affiche complet.</p>
+                          @if (!waitlistFor(session.id)) {
+                            <button type="button" class="secondary-button card-secondary-button"
+                              (click)="beginWaitlist(session)">
+                              Me prévenir si une place se libère
+                            </button>
+                          }
+                          <button type="button" class="text-button" (click)="openNextAvailability(session)">
+                            Voir le prochain cours disponible
+                          </button>
+                        </div>
+                      }
+                    </article>
+                  }
+                </div>
+              }
+            </article>
+          }
+        </section>
+      </div>
+    }
+  }
+  @if (alertSession(); as session) {
+    <div class="modal-layer">
+      <button type="button" class="modal-scrim" aria-label="Fermer la fenêtre"
+        [disabled]="alertSavingSessionId() === session.id" (click)="closeAlertForm()"></button>
+      <section class="planning-modal" role="dialog" aria-modal="true" aria-labelledby="waitlist-modal-title" tabindex="-1">
+        <button type="button" class="modal-close" aria-label="Fermer"
+          [disabled]="alertSavingSessionId() === session.id" (click)="closeAlertForm()">×</button>
+        <p class="modal-eyebrow">Séance complète</p>
+        <h2 id="waitlist-modal-title">Être prévenue si une place se libère</h2>
+        <p class="modal-session-summary">{{ session.courseName }} · {{ date(session) }} à {{ time(session) }}</p>
+        @if (actionError()) {
+          <p class="planning-error" role="alert">{{ actionError() }}</p>
+        }
+        <form class="waitlist-form" (submit)="$event.preventDefault(); submitWaitlist(session)">
+          <label>
+            <span>Numéro de téléphone international</span>
+            <input type="tel" autocomplete="tel" [value]="alertPhone()"
+              (input)="setAlertPhone($any($event.target).value)" placeholder="+216XXXXXXXX">
+          </label>
+          <label class="consent-label">
+            <input type="checkbox" [checked]="alertConsent()"
+              (change)="setAlertConsent($any($event.target).checked)">
+            <span>J’accepte qu’Azza me contacte par téléphone au sujet de cette séance.</span>
+          </label>
+          <button type="submit" class="reserve-button" [disabled]="alertSavingSessionId() === session.id">
+            {{ alertSavingSessionId() === session.id ? 'Enregistrement…' : 'Confirmer mon inscription' }}
+          </button>
+        </form>
+      </section>
+    </div>
+  }
+  @if (nextAvailabilitySource(); as session) {
+    <div class="modal-layer">
+      <button type="button" class="modal-scrim" aria-label="Fermer la fenêtre"
+        (click)="closeNextAvailability()"></button>
+      <section class="planning-modal" role="dialog" aria-modal="true" aria-labelledby="next-session-modal-title" tabindex="-1">
+        <button type="button" class="modal-close" aria-label="Fermer"
+          (click)="closeNextAvailability()">×</button>
+        <p class="modal-eyebrow">Une autre disponibilité</p>
+        <h2 id="next-session-modal-title">Prochain cours disponible</h2>
+        @if (nextIsLoading(session.id)) {
+          <p class="modal-message" role="status">Recherche du prochain cours…</p>
+        } @else if (nextHasError(session.id)) {
+          <p class="modal-message" role="alert">Le prochain cours ne peut pas être chargé pour le moment.</p>
+        } @else if (nextSession(session.id); as next) {
+          <div class="next-session-preview">
+            <h3>{{ next.courseName }}</h3>
+            <p>{{ date(next) }} à {{ time(next) }} · {{ next.durationMinutes }} min</p>
+            <p>Coach : {{ next.coachName ?? 'à confirmer' }}</p>
+            @if (next.levels.length > 0) {
+              <p>Niveaux :
+                @for (level of next.levels; track level) {
+                  {{ levelName(level) }}@if (!$last) {, }
+                }
+              </p>
+            }
+          </div>
+          <button type="button" class="reserve-button" (click)="goToSession(next)">Voir cette séance</button>
+        } @else {
+          <p class="modal-message">Aucun autre cours disponible pour le moment.</p>
+        }
+      </section>
+    </div>
+  }
+  @if (waitlistConfirmation()) {
+    <div class="modal-layer">
+      <button type="button" class="modal-scrim" aria-label="Fermer la fenêtre"
+        (click)="closeWaitlistConfirmation()"></button>
+      <section class="planning-modal confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="waitlist-confirmation-title" tabindex="-1">
+        <button type="button" class="modal-close" aria-label="Fermer"
+          (click)="closeWaitlistConfirmation()">×</button>
+        <span class="confirmation-mark" aria-hidden="true">✓</span>
+        <h2 id="waitlist-confirmation-title">Inscription confirmée</h2>
+        <p class="modal-message" role="status">{{ waitlistConfirmation() }}</p>
+        <button type="button" class="reserve-button" (click)="closeWaitlistConfirmation()">Compris</button>
+      </section>
+    </div>
+  }
+</main>

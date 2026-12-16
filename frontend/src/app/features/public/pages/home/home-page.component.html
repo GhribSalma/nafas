@@ -1,0 +1,243 @@
+<main>
+  <section id="accueil" class="site-hero" aria-labelledby="hero-title">
+    <div class="site-hero-bg" aria-hidden="true"></div>
+    <div class="container hero-container">
+      <div class="hero-text">
+        <p class="eyebrow hero-eyebrow">Studio de mouvement · Hammamet</p>
+        <h1 id="hero-title" class="hero-title">Nafas Pilates <span>by Azza</span></h1>
+        <p class="hero-slogan">
+          <span class="slogan-ligne">Le souffle donne le rythme.</span>
+          Pilates Reformer, yoga et danse orientale à Kharrouba.
+        </p>
+        <div class="hero-actions">
+          <a href="#cours" class="btn-hero">Découvrir les cours <span aria-hidden="true">↗</span></a>
+          <a href="#studio" class="btn-hero-secondary">Explorer le studio</a>
+        </div>
+        <p class="hero-note">Un espace pour bouger, respirer et prendre soin de soi.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="studio" class="studio section-shell" aria-labelledby="studio-title" data-reveal>
+    <div class="container studio-content">
+      <div class="studio-text">
+        <p class="eyebrow">Un espace dédié au mouvement</p>
+        <h2 id="studio-title">Le studio Nafas Pilates</h2>
+        <p>À Kharrouba, Hammamet, Nafas Pilates by Azza réunit quatre façons de bouger : le Pilates Reformer, le Pilates au sol, le yoga et la danse orientale. La salle Reformer, avec ses arches et ses miroirs, fait partie de l’espace que l’on découvre dès l’arrivée. Chaque discipline a son rythme. Vous pouvez commencer par celle qui vous attire et évoluer à votre cadence.</p>
+      </div>
+
+      <div class="studio-gallery">
+        <div
+          class="gallery-carousel"
+          role="region"
+          aria-roledescription="carrousel"
+          aria-label="Galerie photo du studio Nafas"
+          tabindex="0"
+          (keydown)="handleGalleryKeydown($event)">
+          <div class="gallery-stage">
+            <img
+              [src]="galleryPhotos[galleryIndex()].src"
+              [alt]="galleryPhotos[galleryIndex()].alt">
+            <button class="gallery-control previous" type="button" aria-label="Photo précédente" (click)="previousGalleryPhoto()">‹</button>
+            <button class="gallery-control next" type="button" aria-label="Photo suivante" (click)="nextGalleryPhoto()">›</button>
+          </div>
+          <p class="gallery-caption" aria-live="polite">{{ galleryPhotos[galleryIndex()].caption }}</p>
+          <p class="gallery-counter" aria-live="polite">Photo {{ galleryIndex() + 1 }} sur {{ galleryPhotos.length }}</p>
+        </div>
+
+        <div class="gallery-thumbnails" role="group" aria-label="Choisir une photo du studio">
+          @for (photo of galleryPhotos; track photo.src; let i = $index) {
+            <button
+              type="button"
+              [class.active]="galleryIndex() === i"
+              [attr.aria-current]="galleryIndex() === i ? 'true' : null"
+              [attr.aria-label]="'Afficher la photo ' + (i + 1) + ' : ' + photo.caption"
+              (click)="selectGalleryPhoto(i)">
+              <img [src]="photo.src" alt="" loading="lazy">
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cours" class="cours section-shell" aria-labelledby="courses-title" data-reveal>
+    <div class="container">
+      <header class="section-heading">
+        <p class="eyebrow">Bouger à votre rythme</p>
+        <h2 id="courses-title">Nos cours</h2>
+        <p>Des pratiques complémentaires pour renforcer le corps et cultiver l’équilibre.</p>
+      </header>
+
+      <div class="cours-grid">
+        <article class="cours-block" aria-labelledby="reformer-title">
+          <figure class="cours-image cours-image--reformer">
+            <img src="/images/pileref.jpg" alt="Appareils Reformer dans le studio Nafas" loading="lazy">
+          </figure>
+          <div class="cours-content">
+            <h3 id="reformer-title">Pilates Reformer</h3>
+            <p>Le Reformer est un appareil équipé d’un chariot mobile et de ressorts réglables. Allongée, assise ou debout selon l’exercice, vous apprenez à contrôler le déplacement du chariot et à garder un mouvement fluide.</p>
+            <p class="cours-why"><strong>Pourquoi essayer ?</strong> Si vous aimez les exercices guidés et que vous souhaitez progresser par étapes, le Reformer permet d’ajuster la résistance et de varier les mouvements au fil des séances.</p>
+            <ul class="cours-bienfaits">
+              <li><strong>Renforcement musculaire</strong> — Travaillez les jambes, les bras et le centre du corps avec la résistance des ressorts.</li>
+              <li><strong>Stabilité</strong> — Apprenez à garder vos appuis et à stabiliser le bassin lorsque le chariot se déplace.</li>
+              <li><strong>Contrôle du mouvement</strong> — Développez la précision de vos gestes, à l’aller comme au retour.</li>
+            </ul>
+            <ul class="cours-niveaux" aria-label="Niveaux proposés">
+              <li>Découverte</li>
+              <li>Débutant</li>
+              <li>Débutant +</li>
+              <li>Intermédiaire</li>
+              <li>Avancé</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="cours-block" aria-labelledby="matwork-title">
+          <figure class="cours-image cours-image--matwork">
+            <img src="/images/pile.jpg" alt="Pratique de Pilates au sol sur tapis" loading="lazy">
+          </figure>
+          <div class="cours-content">
+            <h3 id="matwork-title">Pilates au sol · Matwork</h3>
+            <p>Le Matwork se pratique sur un tapis. Les exercices associent respiration et mouvements contrôlés, principalement avec le poids du corps. Selon la séance, de petits accessoires peuvent accompagner la pratique.</p>
+            <p class="cours-why"><strong>Pourquoi essayer ?</strong> Si vous voulez découvrir les bases du Pilates et mieux sentir comment vous bougez, le travail sur tapis permet de vous concentrer sur vos appuis, votre respiration et la qualité du geste.</p>
+            <ul class="cours-bienfaits">
+              <li><strong>Renforcement du centre du corps</strong> — Sollicitez les abdominaux et les muscles qui stabilisent le tronc.</li>
+              <li><strong>Mobilité</strong> — Explorez des mouvements du dos, des hanches et des épaules à votre rythme.</li>
+              <li><strong>Conscience de la posture</strong> — Apprenez à repérer vos appuis et à ajuster votre alignement pendant les exercices.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="cours-block" aria-labelledby="yoga-title">
+          <figure class="cours-image cours-image--yoga">
+            <img src="/images/yogan.jpg" alt="Posture de yoga dans un espace lumineux" loading="lazy">
+          </figure>
+          <div class="cours-content">
+            <h3 id="yoga-title">Yoga</h3>
+            <p>Le yoga associe des postures, des transitions et des temps consacrés à la respiration. La séance invite à porter attention à ses sensations et à trouver un rythme qui vous convient.</p>
+            <p class="cours-why"><strong>Pourquoi essayer ?</strong> Si vous avez envie de ralentir tout en restant en mouvement, le yoga offre un moment pour pratiquer l’équilibre, explorer la souplesse et retrouver une respiration plus posée.</p>
+            <ul class="cours-bienfaits">
+              <li><strong>Équilibre</strong> — Pratiquez des postures qui sollicitent la stabilité et l’attention.</li>
+              <li><strong>Souplesse et mobilité</strong> — Explorez différentes amplitudes de mouvement, sans chercher à forcer.</li>
+              <li><strong>Respiration et détente</strong> — Prenez le temps de respirer et de relâcher les tensions pendant la pratique.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="cours-block" aria-labelledby="danse-title">
+          <figure class="cours-image cours-image--dance">
+            <img src="/images/ori.png" alt="Danseuse orientale en mouvement, bras levés" loading="lazy">
+          </figure>
+          <div class="cours-content">
+            <h3 id="danse-title">Danse orientale</h3>
+            <p>La danse orientale met l’accent sur les mouvements du bassin, du buste et des bras. Vous apprenez les gestes progressivement, puis les assemblez en enchaînements au rythme de la musique.</p>
+            <p class="cours-why"><strong>Pourquoi essayer ?</strong> Si vous aimez bouger en musique et apprendre une gestuelle expressive, la danse orientale vous permet de travailler la technique tout en développant votre propre façon de danser.</p>
+            <ul class="cours-bienfaits">
+              <li><strong>Coordination</strong> — Apprenez à mobiliser séparément le bassin, le buste et les bras, puis à combiner leurs mouvements.</li>
+              <li><strong>Musicalité</strong> — Repérez les accents et les changements de rythme pour adapter vos gestes à la musique.</li>
+              <li><strong>Fluidité et expression</strong> — Enchaînez les mouvements avec plus d’aisance et explorez différentes façons de les interpréter.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="avis" class="avis section-shell" aria-labelledby="reviews-title">
+    <div class="container avis-layout">
+      <div class="avis-intro">
+        <p class="eyebrow">Vos expériences</p>
+        <h2 id="reviews-title">Elles en parlent mieux que nous</h2>
+        <p>Chaque parcours est différent. Merci à nos clientes de partager leur expérience chez Nafas.</p>
+        <a class="review-cta" href="#contact">Découvrir le studio <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div
+        class="review-carousel"
+        role="region"
+        aria-roledescription="carrousel"
+        aria-label="Avis des clientes"
+        tabindex="0"
+        (keydown)="handleReviewKeydown($event)">
+        @if (clientReviews[reviewIndex()]; as review) {
+          <article class="review-card">
+            <p class="review-stars" aria-label="Note : 5 sur 5">★★★★★</p>
+            <blockquote aria-live="polite" aria-atomic="true">
+              <p>{{ review.quote }}</p>
+            </blockquote>
+            <div class="review-author">
+              <span class="review-avatar" aria-hidden="true">{{ review.initials }}</span>
+              <div>
+                <p>{{ review.author }}</p>
+                <small>{{ review.source }}</small>
+              </div>
+            </div>
+          </article>
+        }
+
+        <div class="review-controls">
+          <p aria-live="polite">Avis {{ reviewIndex() + 1 }} sur {{ clientReviews.length }}</p>
+          <div class="review-arrows">
+            <button type="button" aria-label="Avis précédent" (click)="previousReview()">‹</button>
+            <button type="button" aria-label="Avis suivant" (click)="nextReview()">›</button>
+          </div>
+        </div>
+
+        <div class="review-dots" role="group" aria-label="Choisir un avis">
+          @for (review of clientReviews; track review.author; let i = $index) {
+            <button
+              type="button"
+              [class.active]="reviewIndex() === i"
+              [attr.aria-current]="reviewIndex() === i ? 'true' : null"
+              [attr.aria-label]="'Afficher l’avis ' + (i + 1)"
+              (click)="selectReview(i)">
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="localisation section-shell" aria-labelledby="location-title" data-reveal>
+    <div class="container localisation-content">
+      <div class="localisation-text">
+        <p class="eyebrow">Contact & accès</p>
+        <h2 id="location-title">Au plaisir de vous accueillir</h2>
+        <p class="contact-intro">Une question sur les cours ou envie de découvrir le studio ? Contactez-nous ou passez nous voir à Hammamet.</p>
+        <div class="contact-details">
+          <div class="contact-item">
+            <span class="contact-label">Adresse</span>
+            <address>Avenue Abu Dhabi, Kharrouba,<br>Hammamet 8050, Tunisie</address>
+          </div>
+          <div class="contact-item">
+            <span class="contact-label">Téléphone</span>
+            <a href="tel:+21624918665">24 918 665</a>
+            <a href="tel:+21626376042">26 376 042</a>
+          </div>
+          <div class="contact-item">
+            <span class="contact-label">Instagram</span>
+            <a href="https://www.instagram.com/nafaspilatesbyazza/" target="_blank" rel="noopener noreferrer">@nafaspilatesbyazza</a>
+          </div>
+        </div>
+      </div>
+      <div class="map-column">
+        <div class="map-wrapper">
+          <iframe
+            class="map-iframe"
+            src="https://www.google.com/maps?q=Avenue%20Abu%20Dhabi%2C%20Kharrouba%2C%20Hammamet%208050&amp;output=embed"
+            title="Carte pour trouver le studio Nafas Pilates à Kharrouba, Hammamet"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <a
+          class="map-link"
+          href="https://www.google.com/maps/search/?api=1&amp;query=Avenue%20Abu%20Dhabi%2C%20Kharrouba%2C%20Hammamet%208050"
+          target="_blank"
+          rel="noopener noreferrer">Ouvrir dans Google Maps</a>
+      </div>
+    </div>
+  </section>
+</main>

@@ -1,0 +1,84 @@
+<main class="account">
+  @if (profile(); as user) {
+    <h1>{{ admin ? 'Administration' : 'Mon compte' }}</h1>
+    <p>Bonjour {{ user.prenom }}.</p>
+    <dl>
+      <dt>Adresse email</dt><dd>{{ user.email }}</dd>
+      <dt>Accès</dt><dd>{{ user.role === 'ADMIN' ? 'Administration' : 'Espace cliente' }}</dd>
+    </dl>
+    @if (user.role === 'ADMIN' && !admin) {
+      <p><a routerLink="/admin">Ouvrir l’administration</a></p>
+    }
+    @if (user.role === 'USER') {
+      <section class="reservations" aria-labelledby="phone-title">
+        <h2 id="phone-title">Mon téléphone</h2>
+        <form class="phone-form" (submit)="$event.preventDefault(); savePhone()">
+          <label for="account-phone">Numéro avec indicatif international</label>
+          <input id="account-phone" type="tel" autocomplete="tel" maxlength="16" required
+            [value]="phone()" (input)="phone.set($any($event.target).value)">
+          <button type="submit" [disabled]="phoneSaving()">{{ phoneSaving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+        </form>
+        @if (phoneMessage()) { <p role="status">{{ phoneMessage() }}</p> }
+        @if (phoneError()) { <p role="alert">{{ phoneError() }}</p> }
+      </section>
+      <section id="reservations" class="reservations" aria-labelledby="reservations-title">
+        <div class="reservations-heading">
+          <div>
+            <p class="eyebrow">Votre espace</p>
+            <h2 id="reservations-title">Mes réservations</h2>
+          </div>
+          <a routerLink="/planning">Voir le planning</a>
+        </div>
+        @if (reservationNotice()) {
+          <p class="reservation-notice" role="status">{{ reservationNotice() }}</p>
+        }
+        @if (reservationsError()) {
+          <p class="reservation-error" role="alert">{{ reservationsError() }}</p>
+        }
+        @if (reservationsLoading()) {
+          <p role="status">Chargement de vos réservations…</p>
+        } @else {
+          <h3>À venir</h3>
+          @if (upcomingReservations().length === 0) {
+            <p class="reservations-empty">Vous n’avez pas de séance à venir.</p>
+          } @else {
+            <ul class="reservation-list">
+              @for (reservation of upcomingReservations(); track reservation.id) {
+                <li>
+                  <div>
+                    <strong>{{ reservation.courseName }}</strong>
+                    <span>{{ formatReservationDate(reservation.startsAt) }}</span>
+                    @if (reservation.coachName) { <small>Coach : {{ reservation.coachName }}</small> }
+                    <span class="reservation-status">{{ reservationStatus(reservation) }}</span>
+                  </div>
+                  <button type="button" (click)="cancelReservation(reservation)"
+                    [disabled]="cancellingReservationId() !== null">
+                    {{ cancellingReservationId() === reservation.id ? 'Annulation…' : 'Annuler' }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          <h3>Historique</h3>
+          @if (reservationHistory().length === 0) {
+            <p class="reservations-empty">Vous n’avez pas encore de séance passée.</p>
+          } @else {
+            <ul class="reservation-list history-list">
+              @for (reservation of reservationHistory(); track reservation.id) {
+                <li>
+                  <div>
+                    <strong>{{ reservation.courseName }}</strong>
+                    <span>{{ formatReservationDate(reservation.startsAt) }}</span>
+                    <span class="reservation-status">{{ reservationStatus(reservation) }}</span>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        }
+      </section>
+    }
+    <button type="button" (click)="logout()" [disabled]="working()">Se déconnecter</button>
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+  }
+</main>

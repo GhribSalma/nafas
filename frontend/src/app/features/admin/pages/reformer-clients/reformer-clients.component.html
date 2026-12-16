@@ -1,0 +1,51 @@
+<main class="admin-page">
+  <header class="admin-header">
+    <div><p class="admin-eyebrow">Administration du studio</p><h1>Niveaux Reformer</h1></div>
+    <nav class="admin-tabs" aria-label="Administration">
+      <a routerLink="/admin/planning">Planning</a>
+      <a routerLink="/admin/cours">Cours</a>
+      <a routerLink="/admin/coachs">Coachs</a>
+      <a routerLink="/admin/clientes" aria-current="page">Clientes</a>
+    </nav>
+  </header>
+  @if (status()) { <p role="status">{{ status() }}</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+  @if (loading()) { <p role="status">Chargement des clientes…</p> }
+  <ul class="client-list">
+    @for (client of clients(); track client.id) {
+      <li>
+        <div>
+          <strong>{{ client.prenom }} · {{ client.username }}</strong>
+          @if (client.phoneE164) {
+            <a [href]="'tel:' + client.phoneE164">{{ client.phoneE164 }}</a>
+          } @else { <span>Téléphone non renseigné</span> }
+          <span>Niveau Reformer :
+            {{ client.assessment.effectiveLevel ? levels[client.assessment.effectiveLevel]
+              : client.assessment.suggestedLevel ? 'À valider' : 'À attribuer' }}
+          </span>
+        </div>
+        <label>Changer le niveau attribué
+          <select #level [disabled]="saving() !== null" [attr.aria-label]="'Niveau de ' + client.username">
+            <option value="" [selected]="!client.assessment.effectiveLevel">Choisir un niveau</option>
+            @for (key of levelKeys; track key) {
+              <option [value]="key"
+                [selected]="client.assessment.effectiveLevel === key">
+                {{ levels[key] }}
+              </option>
+            }
+          </select>
+        </label>
+        <button type="button" class="admin-primary" [disabled]="saving() !== null"
+          (click)="assign(client.id, level.value)">Enregistrer le niveau</button>
+        <label>Téléphone
+          <input #phone type="tel" [value]="client.phoneE164 ?? ''" placeholder="+216XXXXXXXX"
+            maxlength="16" [disabled]="saving() !== null">
+        </label>
+        <button type="button" class="admin-secondary" [disabled]="saving() !== null"
+          (click)="savePhone(client.id, phone.value)">Enregistrer le téléphone</button>
+      </li>
+    } @empty {
+      @if (!loading() && !error()) { <li>Aucune cliente inscrite.</li> }
+    }
+  </ul>
+</main>

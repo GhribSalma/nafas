@@ -1,0 +1,48 @@
+<div class="notifications">
+  <button class="bell" type="button" (click)="togglePanel()" [attr.aria-expanded]="open()"
+          aria-controls="admin-notification-panel"
+          [attr.aria-label]="unread() ? 'Notifications · ' + unread() + ' non lues' : 'Notifications'"
+          title="Notifications">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+    </svg>
+    @if (unread()) {
+      <span class="count" aria-hidden="true">{{ unread() > 99 ? '99+' : unread() }}</span>
+    }
+  </button>
+  <span class="sr-status" aria-live="polite">{{ unread() }} notification(s) non lue(s)</span>
+
+  @if (open()) {
+    <section id="admin-notification-panel" class="panel" aria-label="Notifications administrateur"
+             (keydown.escape)="open.set(false)">
+      <header>
+        <button type="button" (click)="toggleSound()" [attr.aria-pressed]="sound()">
+          {{ sound() ? 'Couper le son' : 'Activer le son' }}
+        </button>
+      </header>
+      @if (!online()) { <small>Connexion directe en cours…</small> }
+      @if (error()) { <p role="status">{{ error() }}</p> }
+      <ul #notificationList>
+        @for (item of feed().items; track item.id) {
+          <li #unreadRow [class.unread]="!item.read" [attr.data-notification-id]="item.id">
+            <strong>{{ labels[item.kind] }}</strong>
+            <div>{{ item.courseName }} · {{ sessionDate(item.startsAt) }}</div>
+            <small>{{ item.participantName }} · {{ item.remainingPlaces }} place(s) libre(s)</small>
+            @if (item.firstWaitingName) {
+              <div>Première sur la liste au moment de l’annulation · {{ item.firstWaitingName }}</div>
+            }
+            <div class="actions">
+              <a routerLink="/admin/planning" [queryParams]="{ session: item.sessionId, date: item.startsAt.slice(0, 10) }"
+                 (click)="markRead(item.id); open.set(false)">
+                {{ item.kind === 'PLACE_FREED' ? 'Voir la liste d’attente' : 'Voir la séance' }}
+              </a>
+            </div>
+          </li>
+        } @empty {
+          <li>Aucune notification pour le moment.</li>
+        }
+      </ul>
+    </section>
+  }
+</div>

@@ -1,0 +1,267 @@
+/* ==========================================
+• Espace Compte Nafas Pilates
+============================================ */
+.account {
+  min-height: 65vh;
+  margin-top: calc(var(--nav-height) + 1rem);
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 4vw, 2rem);
+  background: var(--ivory);
+  border-radius: 1rem;
+  box-shadow: 0 2px 20px rgba(32, 43, 37, 0.04);
+}
+
+/* Titre principal */
+.account h1 {
+  margin: 0 0 1.5rem;
+  color: var(--sage);
+  font: 400 clamp(2.2rem, 4.5vw, 3.2rem)/1.15 'Instrument Serif', Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+/* Bienvenue */
+.account .welcome {
+  margin: 0 0 2rem;
+  color: var(--sage);
+  font-size: 0.9375rem;
+}
+
+/* Description prénom */
+.account .greeting {
+  margin: 0 0 2rem;
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+
+/* Liste de détails */
+.account dl {
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.account dt {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sage);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.account dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Boutons */
+.account .actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+}
+
+.account button {
+  padding: 0.875rem 1.75rem;
+  min-height: auto;
+  border: 1px solid var(--sage);
+  border-radius: 4rem;
+  background: var(--ivory);
+  color: var(--sage);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.account button:hover {
+  background: var(--sage);
+  color: var(--ivory);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(32, 43, 37, 0.2);
+}
+
+.account button:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 2px;
+}
+
+/* Gestion des erreurs */
+.account .error {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  background: rgba(163, 76, 51, 0.08);
+  border: 1px solid rgba(163, 76, 51, 0.25);
+  border-radius: 0.5rem;
+  color: var(--terracotta);
+  font-size: 0.875rem;
+}
+
+/* Administration (admin only) */
+.account .admin-only {
+  margin: 2rem 0 0;
+  padding: 1rem;
+  background: var(--pale-sage);
+  border-radius: 0.5rem;
+  color: var(--sage);
+  font-size: 0.875rem;
+}
+
+.account .admin-only a {
+  color: var(--sage);
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.reservations {
+  margin: 2rem 0;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.reservations-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.reservations-heading h2 {
+  margin: 0;
+  color: var(--sage);
+  font: 400 clamp(1.8rem, 4vw, 2.5rem)/1.1 'Instrument Serif', Georgia, serif;
+}
+
+.reservations-heading .eyebrow {
+  margin-bottom: 0.35rem;
+  color: var(--terracotta);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.reservations-heading a {
+  color: var(--sage);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.reservations h3 {
+  margin: 1.5rem 0 0.65rem;
+  color: var(--sage);
+  font: 400 1.45rem 'Instrument Serif', Georgia, serif;
+}
+
+.reservation-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reservation-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  background: var(--ivory);
+}
+
+.reservation-list li > div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.reservation-list strong {
+  color: var(--ink);
+}
+
+.reservation-list span,
+.reservation-list small,
+.reservations-empty {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.reservation-list .reservation-status {
+  color: var(--sage);
+  font-weight: 600;
+}
+
+.history-list .reservation-status {
+  color: var(--muted);
+}
+
+.reservation-list button {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--terracotta);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--terracotta);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reservation-list button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.reservation-error,
+.reservation-notice {
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.reservation-error {
+  background: rgba(163, 76, 51, 0.08);
+  color: var(--terracotta);
+}
+
+.reservation-notice {
+  background: rgba(41, 61, 50, 0.07);
+  color: var(--sage);
+}
+
+@media (max-width: 520px) {
+  .reservations-heading,
+  .reservation-list li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+#reservations {
+  scroll-margin-top: calc(var(--nav-height) + 1rem);
+}
+
+.phone-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .8rem;
+}
+
+.phone-form input {
+  min-width: 0;
+  padding: .65rem;
+  border: 1px solid #c9bdaa;
+  border-radius: .4rem;
+  font: inherit;
+}

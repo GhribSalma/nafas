@@ -1,0 +1,352 @@
+<main class="admin-page">
+  <header class="admin-header">
+    <div>
+      <p class="admin-eyebrow">Administration du studio</p>
+      <h1>Planning</h1>
+    </div>
+    <nav class="admin-tabs" aria-label="Administration">
+      <a routerLink="/admin/planning" aria-current="page">Planning</a>
+      <a routerLink="/admin/cours">Cours</a>
+      <a routerLink="/admin/coachs">Coachs</a>
+      <a routerLink="/admin/clientes">Clientes</a>
+    </nav>
+  </header>
+
+  @if (notice()) { <p class="admin-notice" role="status">{{ notice() }}</p> }
+  @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
+
+  @if (!loading() && !error()) {
+    <section class="week-summary" aria-label="Disponibilités de la semaine">
+      <div><strong>{{ scheduled().length }}</strong><span>Séances prévues</span></div>
+      <div><strong>{{ freeSeats() }}</strong><span>Places libres</span></div>
+      <div><strong>{{ fullCount() }}</strong><span>Séances complètes</span></div>
+    </section>
+  }
+
+  <section class="calendar-section" aria-labelledby="calendar-title">
+    <div class="calendar-toolbar">
+      <div>
+        
+        <h2 id="calendar-title">{{ weekLabel() }}</h2>
+      </div>
+      <div class="calendar-actions">
+        <button class="admin-secondary today-button" type="button" (click)="goToToday()">Aujourd’hui</button>
+        <button class="icon-button" type="button" aria-label="Semaine précédente" (click)="moveWeek(-1)">←</button>
+        <button class="icon-button" type="button" aria-label="Semaine suivante" (click)="moveWeek(1)">→</button>
+        <button class="admin-primary add-session" type="button" (click)="startNewSession()">Ajouter une séance</button>
+      </div>
+    </div>
+
+    <div class="calendar-tools">
+      <label>
+        Cours affichés
+        <select #courseFilter (change)="focusCourse.set(courseFilter.value ? +courseFilter.value : null)">
+          <option value="">Tous les cours</option>
+          @for (course of courses(); track course.id) {
+            <option [value]="course.id">{{ course.name }}</option>
+          }
+        </select>
+      </label>
+      <button class="admin-secondary" type="button" (click)="copyPreviousWeek()"
+        [disabled]="loading() || copying() || scheduled().length > 0">
+        {{ copying() ? 'Copie en cours…' : 'Reprendre la semaine précédente' }}
+      </button>
+    </div>
+
+    @if (showForm()) {
+      <section #sessionEditor tabindex="-1" class="session-editor" aria-labelledby="session-form-title">
+        <div class="editor-heading">
+          <div>
+            <p class="admin-eyebrow">{{ editingId() === null ? 'Nouvelle date' : 'Séance sélectionnée' }}</p>
+            <h2 id="session-form-title">{{ editingId() === null ? 'Ajouter une séance' : 'Modifier cette séance' }}</h2>
+          </div>
+          <button class="close-button" type="button" aria-label="Fermer le formulaire" (click)="closeForm()">×</button>
+        </div>
+        @if (coursesForSession().length === 0) {
+          <p class="admin-state">Créez d’abord un cours pour pouvoir ajouter une séance.</p>
+          <a class="inline-link" routerLink="/admin/cours">Gérer les cours</a>
+        } @else {
+          <form [formGroup]="form" (ngSubmit)="saveSession()">
+            <label>
+              Cours
+              <select formControlName="courseId" (change)="applyCourseDefaults()">
+                @for (course of coursesForSession(); track course.id) {
+                  <option [ngValue]="course.id">{{ course.name }}{{ course.archived ? ' · archivé' : '' }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Coach
+              <select formControlName="coachId">
+                <option [ngValue]="null">À affecter</option>
+                @for (coach of availableCoaches(); track coach.id) {
+                  <option [ngValue]="coach.id">{{ coach.name }}{{ coach.archived ? ' · archivé' : '' }}</option>
+                }
+              </select>
+              @if (availableCoaches().length === 0) {
+                <a routerLink="/admin/coachs">Ajouter un coach</a>
+              }
+            </label>
+            <label>
+              Date
+              <input type="date" formControlName="date" [min]="editingId() === null ? minimumDate : null" (change)="startDateChanged()">
+            </label>
+            <label>
+              Heure (heure locale de Tunis)
+              <input type="time" formControlName="time">
+            </label>
+            <label>
+              Durée (minutes)
+              <input type="number" formControlName="durationMinutes" min="1" max="240">
+            </label>
+            <label>
+              Capacité de cette séance
+              <input type="number" formControlName="capacity" min="1" max="100">
+            </label>
+            @if (isReformer) {
+              <fieldset class="level-picker">
+                <legend>Niveaux Reformer</legend>
+                @for (level of levelOptions; track level) {
+                  <label>
+                    <input type="checkbox" [checked]="form.controls.levels.value.includes(level)"
+                      #levelInput (change)="toggleLevel(level, levelInput.checked)">
+                    {{ levels[level] }}
+                  </label>
+                }
+              </fieldset>
+            }
+            @if (editingId() === null) {
+              <fieldset class="repeat-settings">
+                <legend>Répéter cette séance</legend>
+                <label class="repeat-toggle">
+                  <input type="checkbox" formControlName="repeatEnabled"
+                    #repeatInput (change)="toggleRepeat(repeatInput.checked)">
+                  Activer la répétition
+                </label>
+                @if (form.controls.repeatEnabled.value) {
+                  <div class="repeat-weekdays level-picker" aria-label="Jours de répétition">
+                    @for (weekday of weekdays; track weekday.value) {
+                      <label>
+                        <input type="checkbox" [checked]="form.controls.repeatDays.value.includes(weekday.value)"
+                          #weekdayInput (change)="toggleRepeatDay(weekday.value, weekdayInput.checked)">
+                        {{ weekday.label }}
+                      </label>
+                    }
+                  </div>
+                  <label>
+                    Jusqu’au (inclus)
+                    <input type="date" formControlName="repeatUntil" [min]="form.controls.date.value || minimumDate">
+                  </label>
+                }
+              @if (form.controls.repeatEnabled.value && form.controls.repeatUntil.value) {
+                <div class="repeat-preview" aria-live="polite">
+                  <p>{{ repeatDates().length }} séance{{ repeatDates().length === 1 ? '' : 's' }}
+                    prévue{{ repeatDates().length === 1 ? '' : 's' }} à {{ form.controls.time.value }}.</p>
+                  @if (repeatDates().length > 0) {
+                    <ul>
+                      @for (date of repeatDates(); track date) {
+                        <li>{{ formatDate(date, true) }}</li>
+                      }
+                    </ul>
+                  } @else {
+                    <p>Aucune date ne correspond aux jours sélectionnés.</p>
+                  }
+                </div>
+              }
+              </fieldset>
+            }
+            <div class="form-actions">
+              <button class="admin-primary" type="submit" [disabled]="saving() || form.invalid">
+                {{ saving() ? 'Enregistrement…' : editingId() === null ? 'Confirmer et créer' : 'Enregistrer cette date' }}
+              </button>
+              <button class="admin-secondary" type="button" (click)="closeForm()">Annuler</button>
+            </div>
+          </form>
+        }
+      </section>
+    }
+
+    @if (loading()) {
+      <p class="calendar-state" role="status">Chargement du planning…</p>
+    } @else {
+      <div class="week-grid-viewport" role="region" aria-label="Planning hebdomadaire" tabindex="0">
+        <div class="week-grid">
+          @for (day of weekDays(); track day.date) {
+            <section class="day-column" [class.today]="day.today" [attr.aria-label]="formatDate(day.date)">
+              <header class="day-heading">
+                <span>{{ day.label }}</span>
+                @if (day.today) { <small>Aujourd’hui</small> }
+                <button class="day-add" type="button" [attr.aria-label]="'Ajouter une séance le ' + formatDate(day.date)"
+                  (click)="startNewSession(day.date)">+</button>
+              </header>
+              @if (day.sessions.length === 0) {
+                <p class="empty-day">Aucune séance</p>
+              } @else {
+                <div class="day-sessions">
+                  @for (session of day.sessions; track session.id) {
+                    <button class="session-card" type="button"
+                      [attr.data-tone]="session.courseId % 5"
+                      [class.full]="session.bookedCount >= session.capacity"
+                      [class.cancelled]="session.status === 'CANCELLED'"
+                      (click)="openSession(session)">
+                      <span class="session-time">{{ session.startsAt.slice(11, 16) }}</span>
+                      <strong>{{ session.courseName }}</strong>
+                      @if (session.status === 'SCHEDULED' && sessionTiming(session); as timing) {
+                        <span class="session-state">
+                          {{ timing === 'IN_PROGRESS' ? 'En cours' : 'Terminée' }}
+                        </span>
+                      }
+                      <span class="session-coach">{{ session.coachName || 'Coach à affecter' }}</span>
+                      @if (session.levels.length) {
+                        <span class="session-levels">
+                          @for (level of session.levels; track level; let last = $last) {
+                            {{ levels[level] }}{{ last ? '' : ' / ' }}
+                          }
+                        </span>
+                      }
+                      <span>{{ session.bookedCount }}/{{ session.capacity }} réservées</span>
+                      @if (session.status === 'SCHEDULED' && session.bookedCount < session.capacity) {
+                        <span class="session-state">{{ session.capacity - session.bookedCount }} libre(s)</span>
+                      }
+                      @if (session.status === 'CANCELLED') {
+                        <span class="session-state">Annulée</span>
+                      } @else if (session.bookedCount >= session.capacity) {
+                        <span class="session-state">Complet</span>
+                      }
+                    </button>
+                  }
+                </div>
+              }
+            </section>
+          }
+        </div>
+      </div>
+    }
+  </section>
+
+  @if (detailLoading()) {
+    <div class="detail-loading" role="status">Chargement de la séance…</div>
+  }
+  @if (detailError() && !selected()) {
+    <p class="admin-error" role="alert">{{ detailError() }}</p>
+  }
+
+  @if (selected(); as details) {
+    <div class="panel-backdrop" (click)="closeSession()">
+      <aside class="session-panel" role="dialog" aria-modal="true" aria-labelledby="session-detail-title"
+        (click)="$event.stopPropagation()">
+        <header class="panel-header">
+          <div>
+            <p class="admin-eyebrow">Détails de la séance</p>
+            <h2 id="session-detail-title">{{ details.session.courseName }}</h2>
+          </div>
+          <button class="close-button" type="button" aria-label="Fermer les détails" (click)="closeSession()">×</button>
+        </header>
+        <p class="session-datetime">{{ formatDate(details.session.startsAt.slice(0, 10)) }}
+          · {{ details.session.startsAt.slice(11, 16) }} · {{ details.session.durationMinutes }} min</p>
+        <p class="session-coach">{{ details.session.coachName || 'Coach à affecter' }}</p>
+        @if (details.session.levels.length) {
+          <p class="session-levels">
+            @for (level of details.session.levels; track level; let last = $last) {
+              {{ levels[level] }}{{ last ? '' : ' / ' }}
+            }
+          </p>
+        }
+        <p class="occupancy">
+          {{ details.session.bookedCount }}/{{ details.session.capacity }} places occupées
+          @if (details.session.status === 'CANCELLED') { <span class="status-tag">Séance annulée</span> }
+          @else if (details.session.bookedCount >= details.session.capacity) { <span class="status-tag full-tag">Complet</span> }
+          @else { <span class="status-tag">{{ details.session.capacity - details.session.bookedCount }} libre(s)</span> }
+        </p>
+
+        <div class="session-actions">
+          @if (details.session.status === 'SCHEDULED') {
+            <button class="admin-secondary" type="button" (click)="editSession(details.session)">Modifier cette date</button>
+            <button class="admin-secondary" type="button" (click)="duplicateSession(details.session)">Dupliquer</button>
+            <button class="admin-text-button" type="button" (click)="cancelSession(details.session)">Annuler la séance</button>
+          } @else {
+            <button class="admin-text-button" type="button" (click)="deleteCancelledSession(details.session)"
+              [disabled]="deletingSession()">
+              {{ deletingSession() ? 'Suppression…' : 'Supprimer définitivement' }}
+            </button>
+          }
+        </div>
+
+        @if (detailError()) { <p class="admin-error" role="alert">{{ detailError() }}</p> }
+
+        <section class="participants" aria-labelledby="waitlist-title">
+          <h3 id="waitlist-title">Liste d’attente <span>{{ details.waitlist?.length ?? 0 }}</span></h3>
+          <ol>
+            @for (contact of details.waitlist ?? []; track contact.id) {
+              <li>
+                {{ contact.prenom }} · {{ contact.username }}
+                @if (contact.phoneE164) {
+                  <a [href]="'tel:' + contact.phoneE164">{{ contact.phoneE164 }}</a>
+                } @else { <small>Téléphone non renseigné</small> }
+              </li>
+            } @empty { <li>Aucune cliente en attente.</li> }
+          </ol>
+        </section>
+
+        <section class="participants" aria-labelledby="participants-title">
+          <h3 id="participants-title">Participantes <span>{{ details.session.bookedCount }}/{{ details.session.capacity }}</span></h3>
+          @if (details.participants.length === 0) {
+            <p class="admin-state">Aucune inscription pour le moment.</p>
+          } @else {
+            <ul class="participant-list">
+              @for (booking of details.participants; track booking.id) {
+                <li [class.booking-cancelled]="booking.status === 'CANCELLED'">
+                  <div class="participant-info">
+                    <strong>{{ booking.participantName }}</strong>
+                    @if (booking.status === 'CANCELLED') {
+                      <small>Inscription annulée</small>
+                    } @else {
+                      <small>{{ booking.clientId === null ? 'Réservation hors ligne' : 'Cliente Nafas' }}</small>
+                    }
+                  </div>
+                  @if (booking.status === 'ACTIVE' && details.session.status === 'SCHEDULED') {
+                    <div class="attendance-actions" aria-label="Pointage">
+                      <button type="button" [class.selected]="booking.attendance === 'PRESENT'"
+                        [attr.aria-pressed]="booking.attendance === 'PRESENT'"
+                        (click)="setAttendance(booking, 'PRESENT')">Présente</button>
+                      <button type="button" [class.selected]="booking.attendance === 'ABSENT'"
+                        [attr.aria-pressed]="booking.attendance === 'ABSENT'"
+                        (click)="setAttendance(booking, 'ABSENT')">Absente</button>
+                      <button class="cancel-booking" type="button" (click)="cancelBooking(booking)">Annuler</button>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        @if (details.session.status === 'SCHEDULED' && details.session.bookedCount < details.session.capacity) {
+          <form class="booking-form" [formGroup]="bookingForm" (ngSubmit)="addBooking()">
+            <h3>Ajouter une participante</h3>
+            <label>
+              Cliente existante
+              <select formControlName="clientId">
+                <option [ngValue]="null">Réservation hors ligne</option>
+                @for (client of clients(); track client.id) {
+                  <option [ngValue]="client.id">{{ client.prenom }} · {{ client.username }}{{ client.phoneE164 ? ' · ' + client.phoneE164 : '' }}</option>
+                }
+              </select>
+            </label>
+            @if (bookingForm.controls.clientId.value === null) {
+              <label>
+                Nom de la participante
+                <input formControlName="participantName" maxlength="120" autocomplete="off">
+              </label>
+            }
+            <button class="admin-primary" type="submit" [disabled]="bookingSaving()">
+              {{ bookingSaving() ? 'Ajout…' : 'Ajouter à la séance' }}
+            </button>
+          </form>
+        } @else if (details.session.status === 'SCHEDULED') {
+          <p class="capacity-message">La séance est complète. Une annulation libérera une place.</p>
+        }
+      </aside>
+    </div>
+  }
+</main>

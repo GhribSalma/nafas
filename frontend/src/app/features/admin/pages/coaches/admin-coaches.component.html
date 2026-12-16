@@ -1,0 +1,39 @@
+<main class="admin-page">
+  <header class="admin-header">
+    <div><p class="admin-eyebrow">Administration du studio</p><h1>Coachs</h1></div>
+    <nav class="admin-tabs" aria-label="Administration">
+      <a routerLink="/admin/planning">Planning</a>
+      <a routerLink="/admin/cours">Cours</a>
+      <a routerLink="/admin/coachs" aria-current="page">Coachs</a>
+      <a routerLink="/admin/clientes">Clientes</a>
+    </nav>
+  </header>
+
+  @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
+  <section class="coach-editor">
+    <h2>{{ editing() ? 'Modifier le nom' : 'Ajouter un coach' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <label>Nom affiché <input formControlName="name" maxlength="120" placeholder="Ex. Azza"></label>
+      <button class="admin-primary" type="submit" [disabled]="loading() || pending() || form.invalid || !form.controls.name.value.trim()">
+        {{ editing() ? 'Enregistrer' : 'Ajouter' }}
+      </button>
+      @if (editing()) { <button class="admin-secondary" type="button" (click)="edit(null)" [disabled]="pending()">Annuler</button> }
+    </form>
+  </section>
+  @if (loading()) { <p role="status">Chargement des coachs…</p> }
+  <ul class="coach-list">
+    @for (coach of coaches(); track coach.id) {
+      <li>
+        <div><strong>{{ coach.name }}</strong><small>{{ coach.archived ? 'Archivé' : 'Disponible pour les séances' }}</small></div>
+        <div>
+          <button class="admin-secondary" type="button" (click)="edit(coach)" [disabled]="pending()">Modifier</button>
+          <button class="admin-secondary" type="button" (click)="toggleArchive(coach)" [disabled]="pending()">
+            {{ coach.archived ? 'Réactiver' : 'Archiver' }}
+          </button>
+        </div>
+      </li>
+    } @empty {
+      @if (!loading() && !error()) { <li>Ajoutez un premier coach pour l’affecter à une séance.</li> }
+    }
+  </ul>
+</main>

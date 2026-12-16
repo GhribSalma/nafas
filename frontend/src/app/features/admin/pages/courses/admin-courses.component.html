@@ -1,0 +1,83 @@
+<main class="admin-page">
+  <header class="admin-header">
+    <div>
+      <p class="admin-eyebrow">Nafas Pilates by Azza · Administration</p>
+      <h1>Les cours</h1>
+      <p>Gérez les formats qui peuvent être ajoutés au planning.</p>
+    </div>
+    <nav class="admin-tabs" aria-label="Administration">
+      <a routerLink="/admin/planning">Planning</a>
+      <a routerLink="/admin/cours" aria-current="page">Cours</a>
+      <a routerLink="/admin/coachs">Coachs</a>
+      <a routerLink="/admin/clientes">Clientes</a>
+    </nav>
+  </header>
+
+  @if (notice()) { <p class="admin-notice" role="status">{{ notice() }}</p> }
+  @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
+
+  <div class="courses-layout">
+    <section class="course-editor" aria-labelledby="course-form-title">
+      <p class="admin-eyebrow">{{ editingId() === null ? 'Nouveau format' : 'Modifier le format' }}</p>
+      <h2 id="course-form-title">{{ editingId() === null ? 'Créer un cours' : 'Modifier un cours' }}</h2>
+      <form [formGroup]="form" (ngSubmit)="save()">
+      <label>Type de cours<select formControlName="reformer"><option [ngValue]="false">Cours sans niveau</option><option [ngValue]="true">Pilates Reformer</option></select></label>
+        <label>
+          Nom du cours
+          <input formControlName="name" maxlength="120" autocomplete="off">
+        </label>
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <small class="field-error">Saisissez un nom de cours (120 caractères maximum).</small>
+        }
+        <label>
+          Durée par défaut (minutes)
+          <input type="number" formControlName="durationMinutes" min="1" max="240">
+        </label>
+        <label>
+          Capacité par défaut
+          <input type="number" formControlName="defaultCapacity" min="1" max="100">
+        </label>
+        <div class="form-actions">
+          <button class="admin-primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Enregistrement…' : editingId() === null ? 'Créer le cours' : 'Enregistrer' }}
+          </button>
+          @if (editingId() !== null) {
+            <button class="admin-secondary" type="button" (click)="startNew()">Annuler</button>
+          }
+        </div>
+      </form>
+    </section>
+
+    <section class="course-list" aria-labelledby="course-list-title">
+      <div class="section-title">
+        <div>
+          <p class="admin-eyebrow">Catalogue</p>
+          <h2 id="course-list-title">Cours enregistrés</h2>
+        </div>
+        <button class="admin-secondary" type="button" (click)="startNew()">Ajouter</button>
+      </div>
+      @if (loading()) {
+        <p class="admin-state" role="status">Chargement des cours…</p>
+      } @else if (courses().length === 0) {
+        <p class="admin-state">Aucun cours pour le moment. Créez le premier format ci-contre.</p>
+      } @else {
+        <ul class="course-items">
+          @for (course of courses(); track course.id) {
+            <li [class.archived]="course.archived">
+              <div>
+                <h3>{{ course.name }} @if (course.archived) { <span class="status-tag">Archivé</span> }</h3>
+                <p>{{ course.durationMinutes }} min · {{ course.defaultCapacity }} places par défaut</p>
+              </div>
+              <div class="course-actions">
+                <button class="admin-secondary" type="button" (click)="edit(course)">Modifier</button>
+                @if (!course.archived) {
+                  <button class="admin-text-button" type="button" (click)="archive(course)">Archiver</button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+</main>

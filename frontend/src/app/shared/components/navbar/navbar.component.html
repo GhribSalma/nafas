@@ -1,0 +1,37 @@
+<nav class="nafas-nav" aria-label="Navigation principale">
+  <div class="nav-inner">
+    <a class="brand" routerLink="/" fragment="accueil" (click)="closeMenu()">
+      <img src="/images/nafas-logo-instagram.png" alt="" width="56" height="56">
+      <span>Nafas <small>Pilates by Azza</small></span>
+    </a>
+    <button #menuButton class="menu-toggle" type="button" aria-controls="nafas-navigation"
+      [attr.aria-expanded]="menuOpen()" (click)="toggleMenu()">
+      {{ menuOpen() ? 'Fermer' : 'Menu' }}
+    </button>
+    <div id="nafas-navigation" class="nav-panel" [class.open]="menuOpen()">
+      <ul class="nav-links">
+        <li><a routerLink="/" fragment="studio" (click)="closeMenu()">Le studio</a></li>
+        <li><a routerLink="/" fragment="cours" (click)="closeMenu()">Nos cours</a></li>
+        <li><a class="nav-planning" routerLink="/planning" routerLinkActive="current" ariaCurrentWhenActive="page" (click)="closeMenu()">Planning</a></li>
+        <li><a routerLink="/" fragment="avis" (click)="closeMenu()">Avis clientes</a></li>
+        <li><a routerLink="/" fragment="contact" (click)="closeMenu()">Contact</a></li>
+      </ul>
+      <div class="nav-account">
+        @if (profile(); as user) {
+          @if (user.role === 'ADMIN') {
+            <a class="nav-text" routerLink="/admin" (click)="closeMenu()">Administration</a>
+          } @else {
+            <a class="nav-text" routerLink="/mon-compte" fragment="reservations" (click)="closeMenu()">Mes réservations</a>
+          }
+          <a class="nav-action" routerLink="/mon-compte" (click)="closeMenu()">Mon compte</a>
+        } @else {
+          <a class="nav-text" routerLink="/inscription" (click)="closeMenu()">Inscription</a>
+          <a class="nav-action" routerLink="/connexion" (click)="closeMenu()">Se connecter</a>
+        }
+      </div>
+    </div>
+    @if (inAdmin() && profile()?.role === 'ADMIN') {
+      <app-admin-notifications />
+    }
+  </div>
+</nav>
