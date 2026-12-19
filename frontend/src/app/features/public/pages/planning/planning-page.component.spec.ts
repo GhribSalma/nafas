@@ -313,7 +313,7 @@ function session(): PlanningSession {
     capacity: 2,
     bookedCount: 1,
     status: 'SCHEDULED',
-    coachName: 'Azza',
+    coachName: 'Responsable du studio',
     levels: [],
   };
 }
@@ -330,7 +330,7 @@ function reservation(): ClientReservation {
     sessionStatus: 'SCHEDULED',
     status: 'ACTIVE',
     attendance: null,
-    coachName: 'Azza',
+    coachName: 'Responsable du studio',
     levels: [],
     createdAt: '2098-12-01T10:00:00Z',
   };

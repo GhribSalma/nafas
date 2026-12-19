@@ -1,19 +1,19 @@
-<nav class="nafas-nav" aria-label="Navigation principale">
+<nav class="royaume-nav" aria-label="Navigation principale">
   <div class="nav-inner">
     <a class="brand" routerLink="/" fragment="accueil" (click)="closeMenu()">
-      <img src="/images/nafas-logo-instagram.png" alt="" width="56" height="56">
-      <span>Nafas <small>Pilates by Azza</small></span>
+      <span class="brand-emblem" aria-hidden="true"></span>
+      <span>Royaume <small>Pilates</small></span>
     </a>
-    <button #menuButton class="menu-toggle" type="button" aria-controls="nafas-navigation"
+    <button #menuButton class="menu-toggle" type="button" aria-controls="royaume-navigation"
       [attr.aria-expanded]="menuOpen()" (click)="toggleMenu()">
       {{ menuOpen() ? 'Fermer' : 'Menu' }}
     </button>
-    <div id="nafas-navigation" class="nav-panel" [class.open]="menuOpen()">
+    <div id="royaume-navigation" class="nav-panel" [class.open]="menuOpen()">
       <ul class="nav-links">
         <li><a routerLink="/" fragment="studio" (click)="closeMenu()">Le studio</a></li>
-        <li><a routerLink="/" fragment="cours" (click)="closeMenu()">Nos cours</a></li>
+        <li><a routerLink="/" fragment="niveaux" (click)="closeMenu()">Les niveaux</a></li>
         <li><a class="nav-planning" routerLink="/planning" routerLinkActive="current" ariaCurrentWhenActive="page" (click)="closeMenu()">Planning</a></li>
-        <li><a routerLink="/" fragment="avis" (click)="closeMenu()">Avis clientes</a></li>
+        <li><a routerLink="/" fragment="avis" (click)="closeMenu()">Avis</a></li>
         <li><a routerLink="/" fragment="contact" (click)="closeMenu()">Contact</a></li>
       </ul>
       <div class="nav-account">

@@ -1,10 +1,10 @@
-.nafas-nav {
+.royaume-nav {
   position: fixed;
   z-index: 100;
   inset: 0 0 auto;
   height: var(--nav-height);
   border-bottom: 1px solid rgba(201, 189, 170, 0.7);
-  background: rgba(245, 239, 229, 0.96);
+  background: rgba(255, 248, 244, 0.96);
   box-shadow: 0 4px 24px rgba(32, 43, 37, 0.04);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -34,12 +34,6 @@
   color: var(--sage);
   font: 400 1.75rem/0.9 "Instrument Serif", Georgia, serif;
   text-decoration: none;
-}
-
-.brand img {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
 }
 
 .brand small {

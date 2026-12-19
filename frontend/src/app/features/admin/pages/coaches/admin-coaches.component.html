@@ -13,7 +13,7 @@
   <section class="coach-editor">
     <h2>{{ editing() ? 'Modifier le nom' : 'Ajouter un coach' }}</h2>
     <form [formGroup]="form" (ngSubmit)="save()">
-      <label>Nom affiché <input formControlName="name" maxlength="120" placeholder="Ex. Azza"></label>
+      <label>Nom affiché <input formControlName="name" maxlength="120" placeholder="Ex. Nom du coach"></label>
       <button class="admin-primary" type="submit" [disabled]="loading() || pending() || form.invalid || !form.controls.name.value.trim()">
         {{ editing() ? 'Enregistrer' : 'Ajouter' }}
       </button>

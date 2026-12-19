@@ -80,7 +80,7 @@ function reservation(
     sessionStatus,
     status,
     attendance: null,
-    coachName: 'Azza',
+    coachName: 'Responsable du studio',
     levels: [],
     createdAt: '2020-01-01T10:00:00Z',
   };

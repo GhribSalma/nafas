@@ -1,7 +1,7 @@
 <main class="planning-page">
   <header class="planning-header">
     <div>
-      <p class="eyebrow">Nafas Pilates by Azza</p>
+      <p class="eyebrow">Royaume Pilates</p>
       <h1>Le planning</h1>
       <p class="planning-intro">Choisissez votre prochain moment pour bouger et respirer.</p>
     </div>
@@ -42,7 +42,7 @@
         <p role="status">Un instant…</p>
       } @else if (assessment(); as result) {
         @if (result.effectiveLevel; as level) {
-          <p><strong>{{ result.adminLevel ? 'Niveau validé par Azza' : 'Niveau suggéré' }}</strong>
+          <p><strong>{{ result.adminLevel ? 'Niveau validé par le studio' : 'Niveau suggéré' }}</strong>
             · {{ levelName(level) }}</p>
           @if (acceptsReformer(selected, result)) {
             <button type="button" class="reserve-button" [disabled]="savingSessionId() !== null"
@@ -64,7 +64,7 @@
             }
           }
         } @else if (result.suggestedLevel === 'AVANCE') {
-          <p>Niveau suggéré : Avancé. Azza doit le confirmer avant que tu puisses réserver.</p>
+          <p>Niveau suggéré : Avancé. Le studio doit le confirmer avant que tu puisses réserver.</p>
         } @else {
           <form (submit)="$event.preventDefault(); submitReformer(selected)">
             @for (question of reformerQuestions; track question.key) {
@@ -240,7 +240,7 @@
           <label class="consent-label">
             <input type="checkbox" [checked]="alertConsent()"
               (change)="setAlertConsent($any($event.target).checked)">
-            <span>J’accepte qu’Azza me contacte par téléphone au sujet de cette séance.</span>
+            <span>J’accepte que le studio me contacte par téléphone au sujet de cette séance.</span>
           </label>
           <button type="submit" class="reserve-button" [disabled]="alertSavingSessionId() === session.id">
             {{ alertSavingSessionId() === session.id ? 'Enregistrement…' : 'Confirmer mon inscription' }}

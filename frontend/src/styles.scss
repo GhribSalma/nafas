@@ -3,14 +3,14 @@
 @import url("../public/template-assets/css/style.css");
 
 :root {
-  --ivory: #f5efe5;
-  --surface: #fffcf7;
-  --sage: #293d32;
-  --pale-sage: #fffcf7;
-  --ink: #202b25;
-  --muted: #526158;
-  --terracotta: #a34c33;
-  --border: #c9bdaa;
+  --ivory: #f9ede8;
+  --surface: #fff8f4;
+  --sage: #84394d;
+  --pale-sage: #fff8f4;
+  --ink: #41262d;
+  --muted: #6c5056;
+  --terracotta: #873d52;
+  --border: #e3c4c3;
   --nav-height: 82px;
 }
 
@@ -286,4 +286,14 @@ button:focus-visible,
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+
+.brand-emblem {
+  display: block;
+  flex: 0 0 52px;
+  width: 52px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f3cecc url("/images/affiche-royaume.webp") 50% 1.8% / 300% auto no-repeat;
 }
